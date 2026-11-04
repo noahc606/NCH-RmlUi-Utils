@@ -250,7 +250,7 @@ void SDL_Webview::tick(bool alsoUpdate)
                 }                
             }
         } else {
-            unfocusAll();
+            //Keeps focus: a text input must stay typable with the mouse off it.
             rmlContext->ProcessMouseMove(-9999, -9999, 0);
         }
     }
@@ -564,13 +564,12 @@ void SDL_Webview::injectScroll(Vec2i delta) {
     injectScrollF(delta.toFloat());
 }
 void SDL_Webview::unfocusAll() {
-    auto doc = workingDocument;
+    if(rmlContext==nullptr || workingDocument==nullptr) return;
 
-    Rml::ElementList eList;
-    doc->GetElementsByTagName(eList, "*");
-    for(int i = 0; i<eList.size(); i++) {
-        eList[i]->Blur();
-    }
+    //The document is as far up as focus can rest: the context's root has no owner document, so it refuses focus.
+    Rml::Element* focused = rmlContext->GetFocusElement();
+    if(focused==nullptr || focused==workingDocument) return;
+    if(focused->GetOwnerDocument()==workingDocument) workingDocument->Focus();
 }
 void SDL_Webview::setForcedFocus(bool forcedFocus) {
     SDL_Webview::forcedFocus = forcedFocus;

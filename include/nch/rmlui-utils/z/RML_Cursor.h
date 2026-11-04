@@ -29,6 +29,9 @@ public:
     static bool isInitialized();
     //Resolves the hovered webview/element and applies its cursor. No-op until init() is called.
     static void tick();
+    //For UI drawn outside any webview: use this cursor (named as in RCSS) on the next tick() only, over
+    //whatever the webviews say. Ask again every tick while it applies; stopping is all the cleanup needed.
+    static void requestCursor(const std::string& cursorName);
 private:
     friend class SDL_Webview;
     static void trackWebview(SDL_Webview* wv);
@@ -58,4 +61,5 @@ private:
     static uint64_t lastActivitySeq;
     static std::map<std::string, SDL_Cursor*> cursors;
     static SDL_Cursor* currentCursor;
+    static std::string requestedCursor;
 }; }

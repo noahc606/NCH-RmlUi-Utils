@@ -15,6 +15,7 @@ std::vector<RML_Cursor::Entry> RML_Cursor::webviews;
 uint64_t RML_Cursor::lastActivitySeq = 0;
 std::map<std::string, SDL_Cursor*> RML_Cursor::cursors;
 SDL_Cursor* RML_Cursor::currentCursor = nullptr;
+std::string RML_Cursor::requestedCursor = "";
 
 void RML_Cursor::init()
 {
@@ -55,6 +56,12 @@ void RML_Cursor::tick()
 {
     if(!initialized) return;
 
+    if(!requestedCursor.empty()) {
+        applyCursorNamed(requestedCursor);
+        requestedCursor.clear();
+        return;
+    }
+
     Vec2i mousePos(Input::getMouseX(), Input::getMouseY());
     const Entry* hovered = findTopmostHovered(mousePos);
     Rml::Element* hoveredElem = nullptr;
@@ -72,6 +79,10 @@ void RML_Cursor::tick()
     //exports it and the link fails there.
     const Rml::Property* cursorProp = hoveredElem->GetProperty(Rml::PropertyId::Cursor);
     applyCursorNamed(cursorProp!=nullptr ? cursorProp->Get<Rml::String>() : "");
+}
+
+void RML_Cursor::requestCursor(const std::string& cursorName) {
+    requestedCursor = cursorName;
 }
 
 void RML_Cursor::trackWebview(SDL_Webview* wv)
