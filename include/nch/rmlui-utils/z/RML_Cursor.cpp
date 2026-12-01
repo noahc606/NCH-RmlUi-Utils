@@ -28,6 +28,11 @@ void RML_Cursor::init()
     cursors["move"] = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_SIZEALL);
     cursors["pointer"] = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_HAND);
     cursors["resize"] = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_SIZENWSE);
+    //Directional resize cursors, named as in CSS
+    cursors["ew-resize"] = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_SIZEWE);
+    cursors["ns-resize"] = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_SIZENS);
+    cursors["nesw-resize"] = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_SIZENESW);
+    cursors["nwse-resize"] = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_SIZENWSE);
     cursors["cross"] = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_CROSSHAIR);
     cursors["text"] = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_IBEAM);
     cursors["unavailable"] = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_NO);

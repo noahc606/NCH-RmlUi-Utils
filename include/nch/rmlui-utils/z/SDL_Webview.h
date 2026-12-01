@@ -5,6 +5,7 @@
 #include <nch/math-utils/vec2.h>
 #include <nch/sdl-utils/rect.h>
 #include <set>
+#include "RML_FileInterface.h"
 #include "RmlUi_Platform_SDL.h"
 #include "RmlUi_Renderer_SDL.h"
 
@@ -19,6 +20,21 @@ public:
     static void rmlGloballyLoadFontAsset(std::string fontAssetPath, bool fallback = false);
     Rml::ElementDocument* rmlLoadDocumentAsset(std::string webdocAssetPath);
     static void rmlGlobalShutdown();
+    /**
+     * @brief Map every path RmlUi opens (a document, what it links, its images) to the file actually
+     *        read; see RML_FileInterface. May be set before or after rmlGlobalInit. Parsed stylesheets
+     *        and templates stay cached under the path they were asked for, so a resolver whose answers
+     *        change wants clearStyleCaches() before the next document load.
+     */
+    static void setPathResolver(const RML_FileInterface::PathResolver& resolver);
+    /**
+     * @brief Decide how a document's links are joined to the document's path, before anything is opened
+     *        (and so before setPathResolver sees it): where a host gives links a syntax of its own, or refuses
+     *        some. See SystemInterface_SDL::PathJoiner. May be set before or after rmlGlobalInit.
+     */
+    static void setPathJoiner(const SystemInterface_SDL::PathJoiner& joiner);
+    //Forget every parsed stylesheet and template, so the next load re-reads (and re-resolves) them.
+    static void clearStyleCaches();
     bool initContext(std::string rmlCtxID);
     bool initContext();
     void destroyContext();
@@ -87,6 +103,8 @@ private:
     static bool loggingEnabled;
     static SystemInterface_SDL* sdlSystemInterface;
     static RenderInterface_SDL* sdlRenderInterface;
+    static RML_FileInterface fileInterface;
+    static SystemInterface_SDL::PathJoiner pathJoiner; //kept here too, since the system interface is built in rmlGlobalInit
     static std::set<SDL_Keycode> specialKeys;
     static nch::Vec2i maxDimSize;
     static int globalContextCount;

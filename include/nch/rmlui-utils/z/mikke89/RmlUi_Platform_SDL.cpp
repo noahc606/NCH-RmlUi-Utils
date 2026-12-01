@@ -41,6 +41,18 @@ void SystemInterface_SDL::SetWindow(SDL_Window* in_window)
 	window = in_window;
 }
 
+void SystemInterface_SDL::SetPathJoiner(const PathJoiner& joiner)
+{
+	pathJoiner = joiner;
+}
+
+void SystemInterface_SDL::JoinPath(Rml::String& translated_path, const Rml::String& document_path, const Rml::String& path)
+{
+	if (pathJoiner && pathJoiner(document_path, path, translated_path))
+		return;
+	Rml::SystemInterface::JoinPath(translated_path, document_path, path);
+}
+
 double SystemInterface_SDL::GetElapsedTime()
 {
 	static const Uint64 start = SDL_GetPerformanceCounter();

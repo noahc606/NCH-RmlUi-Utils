@@ -34,14 +34,22 @@
 #include <RmlUi/Core/Types.h>
 
 #include <SDL2/SDL.h>
+#include <functional>
+#include <string>
 
 class SystemInterface_SDL : public Rml::SystemInterface {
 public:
+	//(documentPath, href, outPath) -> whether it handled the link. Handled, outPath is final ("" makes the open
+	//fail); unhandled, the link is joined the way RmlUi joins it by default.
+	using PathJoiner = std::function<bool(const std::string&, const std::string&, std::string&)>;
+
 	SystemInterface_SDL();
 	~SystemInterface_SDL();
 
 	// Optionally, provide or change the window to be used for setting the mouse cursors.
 	void SetWindow(SDL_Window* window);
+	//How a document's links (<link href>, <img src>) are joined to its path; see PathJoiner. Empty = RmlUi's default.
+	void SetPathJoiner(const PathJoiner& joiner);
 
 	// -- Inherited from Rml::SystemInterface  --
 
@@ -58,8 +66,11 @@ public:
 	void ActivateKeyboard(Rml::Vector2f caret_position, float line_height) override;
 	void DeactivateKeyboard() override;
 
+	void JoinPath(Rml::String& translated_path, const Rml::String& document_path, const Rml::String& path) override;
+
 private:
 	SDL_Window* window = nullptr;
+	PathJoiner pathJoiner;
 };
 
 namespace RmlSDL {

@@ -29,6 +29,8 @@ std::string SDL_Webview::webAssetsSubpath = "???null???";
 bool SDL_Webview::loggingEnabled = true;
 SystemInterface_SDL* SDL_Webview::sdlSystemInterface = nullptr;
 RenderInterface_SDL* SDL_Webview::sdlRenderInterface = nullptr;
+RML_FileInterface SDL_Webview::fileInterface;
+SystemInterface_SDL::PathJoiner SDL_Webview::pathJoiner;
 std::set<SDL_Keycode> SDL_Webview::specialKeys = {
     SDLK_BACKSPACE,
     SDLK_PAGEUP, SDLK_PAGEDOWN,
@@ -112,7 +114,9 @@ bool SDL_Webview::rmlGlobalInit(GLSDL_Renderer* p_sdlRenderer, std::string p_sdl
 
     /* RmlUi library + subsystems init */
     {
-        //Main init
+        //Main init. The file interface has to be in place before Initialise, which would otherwise install
+        //RmlUi's default one.
+        Rml::SetFileInterface(&fileInterface);
         if(!Rml::Initialise()) {
             Log::errorv(__PRETTY_FUNCTION__, "Rml::Initialise()", "RmlUi init returned false");
             return false;
@@ -124,6 +128,7 @@ bool SDL_Webview::rmlGlobalInit(GLSDL_Renderer* p_sdlRenderer, std::string p_sdl
         sdlRenderInterface = new RenderInterface_SDL(sdlRenderer);
         Rml::SetRenderInterface(sdlRenderInterface);
         sdlSystemInterface = new SystemInterface_SDL();
+        sdlSystemInterface->SetPathJoiner(pathJoiner);
         Rml::SetSystemInterface(sdlSystemInterface);
         //Load basic assets
 
@@ -201,6 +206,17 @@ void SDL_Webview::rmlGlobalShutdown()
     Rml::Shutdown();
     GLSDL_GL_RestoreState(sdlRenderer);
     rmlInitialized = false;
+}
+void SDL_Webview::setPathResolver(const RML_FileInterface::PathResolver& resolver) {
+    fileInterface.setPathResolver(resolver);
+}
+void SDL_Webview::setPathJoiner(const SystemInterface_SDL::PathJoiner& joiner) {
+    pathJoiner = joiner;
+    if(sdlSystemInterface!=nullptr) sdlSystemInterface->SetPathJoiner(joiner);
+}
+void SDL_Webview::clearStyleCaches() {
+    Rml::Factory::ClearStyleSheetCache();
+    Rml::Factory::ClearTemplateCache();
 }
 
 
