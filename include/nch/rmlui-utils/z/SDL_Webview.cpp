@@ -97,10 +97,14 @@ void SDL_Webview::destroyContext()
 
     workingDocumentPath = "???null???";
     if(webTex!=nullptr) {
+#ifdef NCH_GLSDL_OPENGL_BACKEND
         bool wasSaveStated = GLSDL_GL_IsSaveStated();
         if(!wasSaveStated) GLSDL_GL_SaveState(sdlRenderer);
+#endif
         GLSDL_DestroyTexture(webTex);
+#ifdef NCH_GLSDL_OPENGL_BACKEND
         if(!wasSaveStated) GLSDL_GL_RestoreState(sdlRenderer);
+#endif
         webTex = nullptr;
     }
 }

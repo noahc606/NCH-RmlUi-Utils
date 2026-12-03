@@ -1,4 +1,5 @@
 .cache
+/bin/RmlUiTests-unix-x86_64
 /build
 /build-emscripten
 /build-release
